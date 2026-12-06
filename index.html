@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DIARIO-CALC RPG // INF-HACK</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-sub: #141414;
+    --bg-card: #1d1d1d;
+    --fg: #f0f0f0;
+    --fg-dim: #999999;
+    --border: #444444;
+    --accent: #ffffff;
+    --accent-inv: #000000;
+    --btn-bg: #262626;
+    --btn-hover: #3a3a3a;
+    --danger: #ff5555;
+    --ok: #55ff88;
+    --warn: #ffcc44;
+    --font-mono: 'Courier New', Consolas, Monaco, monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body.theme-light {
+    --bg: #ffffff;
+    --bg-sub: #f2f2f2;
+    --bg-card: #e6e6e6;
+    --fg: #111111;
+    --fg-dim: #555555;
+    --border: #888888;
+    --accent: #000000;
+    --accent-inv: #ffffff;
+    --btn-bg: #dcdcdc;
+    --btn-hover: #c5c5c5;
+    --danger: #cc0000;
+    --ok: #007722;
+    --warn: #996600;
+  }
+  * {
+    box-sizing: border-box;
+    animation: none !important;
+    transition: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  button, input, select, textarea {
+    background: var(--btn-bg);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    font-size: 12px;
+    font-family: inherit;
+    min-height: 32px;
+  }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--btn-hover); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-inv);
+    font-weight: bold;
+  }
+  input, select, textarea { background: var(--bg); }
+  .mono { font-family: var(--font-mono); }
+  .bold { font-weight: bold; }
+  .dim { color: var(--fg-dim); }
+  .ok { color: var(--ok); }
+  .danger { color: var(--danger); }
+  .warn { color: var(--warn); }
+  .small { font-size: 11px; }
+
+  #topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    background: var(--bg-sub);
+    border-bottom: 2px solid var(--border);
+    gap: 4px;
+  }
+  #topbar-title {
+    font-weight: bold;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .bar-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-items: center;
+  }
+  #app {
+    padding: 6px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  /* UI 1: Standard Tab */
+  body.ui-std #nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  body.ui-std .tab-btn.active {
+    background: var(--accent);
+    color: var(--accent-inv);
+    font-weight: bold;
+  }
+  body.ui-std .panel { display: none; }
+  body.ui-std .panel.active { display: block; }
+
+  /* UI 2: DIARIO-CALC (Calculator 1-Screen) */
+  body.ui-calc #nav-tabs { display: none; }
+  body.ui-calc #main-grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 6px;
+  }
+  body.ui-calc .calc-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  body.ui-calc .calc-keypad button {
+    padding: 10px 4px;
+    font-family: var(--font-mono);
+    font-weight: bold;
+  }
+  body.ui-calc .panel { display: block !important; margin-bottom: 6px; }
+
+  /* UI 3: Cockpit */
+  body.ui-cockpit #nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+  body.ui-cockpit #main-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 6px;
+  }
+  body.ui-cockpit #panel-battle { display: block !important; }
+  body.ui-cockpit #right-area .panel { display: none; }
+  body.ui-cockpit #right-area .panel.active { display: block; }
+  body.ui-cockpit .tab-btn.active {
+    background: var(--accent);
+    color: var(--accent-inv);
+    font-weight: bold;
+  }
+
+  .box {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    padding: 6px;
+    margin-bottom: 6px;
+  }
+  .box-title {
+    font-weight: bold;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .party-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 6px;
+  }
+  #battle-log {
+    height: 160px;
+    overflow-y: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: pre-wrap;
+  }
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 4px;
+    text-align: left;
+  }
+  th { background: var(--bg-card); }
+  .ring-grid-wrap {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+  .ring-cell {
+    border: 1px solid var(--border);
+    padding: 4px;
+    font-size: 10px;
+    background: var(--bg);
+  }
+  .ring-cell.unlocked {
+    background: var(--bg-card);
+    border-color: var(--accent);
+    font-weight: bold;
+  }
+  .flex-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+
+  @media (max-width: 820px) {
+    body.ui-calc #main-grid, body.ui-cockpit #main-grid, .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+    .ring-grid-wrap {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+</head>
+<body class="ui-std">
+
+<div id="topbar">
+  <div id="topbar-title" onclick="handleSecretTap()">DIARIO-CALC RPG <span class="small dim" id="net-status">[OFFLINE]</span></div>
+  <div class="bar-group">
+    <span class="small">UI:</span>
+    <button onclick="setUIMode('std')" id="btn-ui-std">①STD</button>
+    <button onclick="setUIMode('calc')" id="btn-ui-calc">②CALC</button>
+    <button onclick="setUIMode('cockpit')" id="btn-ui-cockpit">③COCKPIT</button>
+    <span>|</span>
+    <button onclick="toggleTheme()" id="btn-theme">DARK/LIGHT</button>
+    <button onclick="toggleLang()" id="btn-lang">JP/IT</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="box mono" id="status-header"></div>
+
+  <div id="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('battle')" data-tab="battle" id="tab-battle"></button>
+    <button class="tab-btn" onclick="switchTab('party')" data-tab="party" id="tab-party"></button>
+    <button class="tab-btn" onclick="switchTab('rings')" data-tab="rings" id="tab-rings"></button>
+    <button class="tab-btn" onclick="switchTab('casino')" data-tab="casino" id="tab-casino"></button>
+    <button class="tab-btn" onclick="switchTab('dex')" data-tab="dex" id="tab-dex"></button>
+    <button class="tab-btn" onclick="switchTab('online')" data-tab="online" id="tab-online"></button>
+    <button class="tab-btn" onclick="switchTab('guild')" data-tab="guild" id="tab-guild"></button>
+    <button class="tab-btn" onclick="switchTab('system')" data-tab="system" id="tab-system"></button>
+  </div>
+
+  <div id="main-grid">
+    <div id="left-area">
+      <div id="calc-extra" style="display:none;">
+        <div class="calc-keypad">
+          <button class="primary" onclick="startBattle(1)">EXEC [1]</button>
+          <button onclick="startBattle(100)">x100</button>
+          <button onclick="toggleAutoBattle()">AUTO</button>
+          <button onclick="autoFuseSame()">FUSE-ALL</button>
+          <button onclick="pullGacha(1)">RING 1k</button>
+          <button onclick="pullGacha(2)">RING 5k</button>
+          <button onclick="mixRingsAll()">MIX-3</button>
+          <button onclick="saveGame(true)">SAVE</button>
+          <button onclick="syncOnline(true)">SYNC</button>
+        </div>
+      </div>
+
+      <div class="panel active" id="panel-battle">
+        <div class="box">
+          <div class="box-title">
+            <span id="bt-title">BATTLE & EXPLORATION</span>
+            <span id="bt-area-badge" class="mono"></span>
+          </div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <span id="lbl-area">Area:</span>
+            <select id="sel-area" onchange="changeArea()"></select>
+            <span id="lbl-skip">Skip:</span>
+            <input type="number" id="inp-skip" min="1" max="1000" value="1" style="width:65px;">
+            <span class="small dim" id="skip-hint"></span>
+          </div>
+          <div class="mono" id="enemy-preview" style="padding:6px;background:var(--bg);border:1px solid var(--border);margin-bottom:6px;"></div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <button class="primary" onclick="startBattle(1)" id="btn-fight">START BATTLE</button>
+            <button onclick="startBattle(100)" id="btn-fight100" style="display:none;">x100 BATCH</button>
+            <button onclick="toggleAutoBattle()" id="btn-auto">AUTO: OFF</button>
+            <span class="mono bold" id="timer-display">READY</span>
+          </div>
+          <div class="small dim" id="pity-display" style="margin-bottom:4px;"></div>
+          <div id="battle-log"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="right-area">
+      <div class="panel" id="panel-party">
+        <div class="box">
+          <div class="box-title"><span id="pt-title">PARTY (3 SLOTS)</span></div>
+          <div class="grid-3" id="party-slots"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">
+            <span id="box-title">MONSTER BOX</span>
+            <div class="flex-row">
+              <button onclick="expandBox()" id="btn-expand-box">+1 SLOT (1,000G)</button>
+              <button onclick="autoFuseSame()" id="btn-autofuse">FUSE ALL SAFE</button>
+            </div>
+          </div>
+          <div id="box-list" style="max-height:240px;overflow-y:auto;"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-title"><span id="perm-title">PERMANENT BUFFS & VOID ITEMS</span></div>
+          <div id="perm-buffs-list"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-casino">
+        <div class="box">
+          <div class="box-title"><span id="cs-title">CASINO // 50% DOUBLE OR NOTHING (MAX 5億G)</span></div>
+          <div class="small dim" id="cs-desc" style="margin-bottom:6px;"></div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <input type="text" id="inp-bet" placeholder="Bet G (Max 500,000,000)" style="width:180px;">
+            <button onclick="setBetRatio(0.1)">10%</button>
+            <button onclick="setBetRatio(0.5)">50%</button>
+            <button onclick="setBetMax()">MAX (5億)</button>
+            <button class="primary" onclick="playCasino()" id="btn-casino-play">BET 50% CHANCE</button>
+          </div>
+          <div id="casino-result" class="mono bold" style="padding:6px;background:var(--bg);border:1px solid var(--border);">READY</div>
+        </div>
+      </div>
+      <div class="panel" id="panel-rings">
+        <div class="box">
+          <div class="box-title"><span id="rg-shop-title">BLACK MARKET & SYNTHESIS</span></div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <button onclick="pullGacha(1)" id="btn-gacha1">Dark Gacha (1,000G)</button>
+            <button onclick="pullGacha(2)" id="btn-gacha2">High Gacha (5,000G)</button>
+            <button onclick="pullGacha(1, 10)" id="btn-gacha1-10">x10 (10,000G)</button>
+            <button onclick="pullGacha(2, 10)" id="btn-gacha2-10">x10 (50,000G)</button>
+          </div>
+          <div class="flex-row" style="margin-bottom:6px;" id="rarity-buy-btns"></div>
+          <div class="flex-row" style="padding-top:6px;border-top:1px solid var(--border);">
+            <span id="ring-stock-count" class="mono bold">Stock: 0</span>
+            <button class="primary" onclick="mixRings(1)" id="btn-mix1">Mix 3 Stock -> 1 OP</button>
+            <button onclick="mixRingsAll()" id="btn-mixall">Mix All</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title"><span id="rg-dex-title">RING OP ENCYCLOPEDIA (/41)</span></div>
+          <div id="ring-passive-summary" class="small mono" style="margin-bottom:6px;"></div>
+          <div id="ring-grid" class="ring-grid-wrap"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-dex">
+        <div class="box">
+          <div class="box-title"><span id="dx-title">MONSTER ENCYCLOPEDIA (17 SPECIES)</span></div>
+          <div id="dex-summary" class="small" style="margin-bottom:6px;"></div>
+          <div class="table-wrap" id="dex-table-wrap"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-online">
+        <div class="box">
+          <div class="box-title"><span id="on-conn-title">FIREBASE ROOM CONNECTION</span></div>
+          <div class="flex-row" style="margin-bottom:4px;">
+            <input type="text" id="inp-fb-url" placeholder="https://firebaseio.com" style="width:220px;">
+            <input type="text" id="inp-room-id" placeholder="Room ID" style="width:110px;">
+            <input type="text" id="inp-player-name" placeholder="Name" style="width:100px;">
+            <button class="primary" onclick="connectFirebase()" id="btn-fb-conn">CONNECT</button>
+            <button onclick="syncOnline(true)" id="btn-fb-sync">SYNC</button>
+          </div>
+          <div class="small dim" id="fb-help">Leave blank to play offline solo.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title"><span id="on-chat-title">ROOM CHAT & SYSTEM LOG</span></div>
+            <div id="chat-log" style="height:170px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);padding:4px;font-size:11px;margin-bottom:4px;"></div>
+            <div class="flex-row">
+              <input type="text" id="inp-chat" style="flex:1;" placeholder="Message..." onkeydown="if(event.key==='Enter')sendChat()">
+              <button onclick="sendChat()" id="btn-chat-send">SEND</button>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">
+              <span id="on-rank-title">REALTIME RANKING</span>
+              <select id="sel-rank-cat" onchange="renderRankings()">
+                <option value="floor">① Max Floor</option>
+                <option value="gold">② Total Gold</option>
+                <option value="rings">③ Ring OP (/41)</option>
+                <option value="power">④ Max Single Power</option>
+              </select>
+            </div>
+            <div id="ranking-list" style="height:200px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title"><span id="on-mkt-title">MARKET & AUCTION + PRICE HISTORY</span></div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <select id="sel-sell-type" onchange="updateSellDropdown()">
+              <option value="mon">Monster (Box)</option>
+              <option value="ring">Ring Stock</option>
+            </select>
+            <select id="sel-sell-item"></select>
+            <select id="sel-sell-mode">
+              <option value="buyout">Instant Buyout</option>
+              <option value="auction">Auction (10m)</option>
+            </select>
+            <input type="text" id="inp-sell-price" placeholder="Price (G)" style="width:100px;">
+            <button onclick="listMarketItem()" id="btn-mkt-list">LIST</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="bold small">Active Listings:</div>
+              <div id="market-listings" style="max-height:170px;overflow-y:auto;"></div>
+            </div>
+            <div>
+              <div class="bold small">Recent Trades & Avg (Last 30):</div>
+              <div id="market-history" style="max-height:170px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title"><span id="on-rent-title">BIDIRECTIONAL RENTAL</span></div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <select id="sel-rent-mode">
+              <option value="helper">① Offer Helper</option>
+              <option value="train">② Deposit for Training</option>
+            </select>
+            <select id="sel-rent-mon"></select>
+            <input type="text" id="inp-rent-fee" placeholder="Fee (G)" style="width:90px;" value="0">
+            <button onclick="postRental()" id="btn-rent-post">REGISTER</button>
+          </div>
+          <div id="rental-active-status" class="small warn" style="margin-bottom:4px;"></div>
+          <div id="rental-listings" style="max-height:160px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-guild">
+        <div class="box">
+          <div class="box-title"><span id="gd-title">GUILD SYSTEM</span></div>
+          <div id="guild-main-area"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-system">
+        <div class="box">
+          <div class="box-title"><span id="sys-title-lbl">CUSTOM TITLE (NO PASSIVE)</span></div>
+          <div class="flex-row">
+            <input type="text" id="inp-title" placeholder="Enter your free title..." style="width:240px;">
+            <button onclick="setCustomTitle()" id="btn-set-title">SET TITLE</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title"><span id="sys-save-lbl">SAVE DATA EXPORT / IMPORT</span></div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <button class="primary" onclick="saveGame(true)" id="btn-save-now">SAVE NOW</button>
+            <button onclick="exportSave()" id="btn-export">EXPORT</button>
+            <button onclick="importSave()" id="btn-import">IMPORT</button>
+            <button class="danger" onclick="hardReset()" id="btn-reset">RESET</button>
+          </div>
+          <textarea id="txt-save-io" rows="4" style="width:100%;font-family:var(--font-mono);font-size:11px;" placeholder="Exported save string..."></textarea>
+        </div>
+
+        <div class="box" id="gm-panel" style="display:none;border:2px solid var(--warn);">
+          <div class="box-title"><span class="warn">GM // DEVELOPER CHEAT CONSOLE</span></div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <button onclick="gmAddGold(1e12)">+1兆G</button>
+            <button onclick="gmAddGold(1e16)">+1京G</button>
+            <button onclick="gmAddGold(1e24)">+1𥝱G</button>
+            <button onclick="gmUnlockAllRings()">ALL 41 RINGS</button>
+            <button onclick="gmMaxDex()">MAX ALL DEX</button>
+            <button onclick="gmToggleZeroWait()" id="btn-gm-wait">0s WAIT: OFF</button>
+          </div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <select id="gm-sel-area">
+              <option value="normal">Normal</option>
+              <option value="ura">Ura</option>
+              <option value="abyss">Abyss</option>
+              <option value="void">Void</option>
+            </select>
+            <input type="number" id="gm-inp-floor" value="100000" style="width:120px;">
+            <button onclick="gmWarpFloor()">WARP FLOOR</button>
+          </div>
+          <div class="flex-row" style="margin-bottom:6px;">
+            <select id="gm-sel-mon"></select>
+            <button onclick="gmSpawnMon()">SUMMON MONSTER</button>
+          </div>
+          <div class="flex-row">
+            <span>Party Set:</span>
+            <input type="number" id="gm-inp-lv" placeholder="Lv" value="100" style="width:70px;">
+            <input type="number" id="gm-inp-fuse" placeholder="Fuse" value="100" style="width:70px;">
+            <input type="number" id="gm-inp-reb" placeholder="Reb" value="10" style="width:70px;">
+            <button onclick="gmBoostParty()">APPLY TO PARTY</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   1. I18N (JAPANESE / ITALIAN)
+   ========================================================================= */
+const I18N = {
+  jp: {
+    tab_battle: "戦闘・探索", tab_party: "編成・育成", tab_rings: "指輪・闇市",
+    tab_casino: "カジノ", tab_dex: "図鑑(17種)", tab_online: "オンライン",
+    tab_guild: "ギルド", tab_system: "設定・セーブ",
+    area_normal: "表世界 (B1F〜10万F)", area_ura: "裏世界 (B10万1F〜100万F)",
+    area_abyss: "深淵 (B100万1F〜500万F)", area_void: "虚無 (B500万1F〜∞)",
+    start_battle: "戦闘開始", auto_off: "自動周回: OFF", auto_on: "自動周回: ON",
+    ready: "待機完了(実行可)", floor: "階層", gold: "所持G", title: "称号",
+    power: "総戦力", wait: "待機", lv: "Lv", base: "基礎", fuse: "配合", reb: "転生",
+    equip: "編成へ", to_box: "控えへ", feed: "配合餌にする", rebirth: "転生(Lv100+)",
+    release: "逃がす", abyss_ring: "アビス指輪(深淵ボス10%)",
+    offline: "[オフライン]", online: "[オンライン同期中]",
+    cs_desc: "賭け金(1G〜上限5億G)を入力して50%の確率で2倍(+100%)！外れると没収。"
+  },
+  it: {
+    tab_battle: "BATTAGLIA", tab_party: "SQUADRA", tab_rings: "ANELLI",
+    tab_casino: "CASINO", tab_dex: "BESTIARIO(17)", tab_online: "ONLINE",
+    tab_guild: "GILDA", tab_system: "SISTEMA",
+    area_normal: "Mondo Superiore (B1-100k)", area_ura: "Mondo Oscuro (100k-1M)",
+    area_abyss: "Abisso (1M-5M)", area_void: "Vuoto (5M-∞)",
+    start_battle: "COMBATTIMENTO", auto_off: "AUTO: OFF", auto_on: "AUTO: ON",
+    ready: "PRONTO", floor: "Piano", gold: "Oro", title: "Titolo",
+    power: "Potenza", wait: "Attesa", lv: "Lv", base: "Base", fuse: "Fus", reb: "Rin",
+    equip: "Schiera", to_box: "Box", feed: "Fondi", rebirth: "Rinasci(Lv100+)",
+    release: "Libera", abyss_ring: "Anello Abisso(Boss 10%)",
+    offline: "[OFFLINE]", online: "[ONLINE]",
+    cs_desc: "Punta da 1G a 500M G: 50% di probabilità di raddoppiare (x2)!"
+  }
+};
+
+/* =========================================================================
+   2. INFLATION NUMBER FORMATTER & PARSER
+   ========================================================================= */
+const JP_UNITS = ["", "万", "億", "兆", "京", "垓", "𥝱", "穣", "溝", "澗", "正", "載", "極", "恒河沙", "阿僧祇", "那由他", "不可思議", "無量大数"];
+function fmtNum(val) {
+  if (val === null || val === undefined || isNaN(val)) return "0";
+  if (!isFinite(val)) return "∞";
+  if (val < 0) return "-" + fmtNum(-val);
+  if (val < 10000) return Math.floor(val).toLocaleString();
+  const exp = Math.floor(Math.log10(val));
+  const unitIdx = Math.floor(exp / 4);
+  if (typeof state !== "undefined" && state.lang === "jp" && unitIdx < JP_UNITS.length) {
+    const div = Math.pow(10, unitIdx * 4);
+    const num = val / div;
+    return num.toFixed(2).replace(/\.00$/, "") + JP_UNITS[unitIdx];
+  }
+  return val.toExponential(2).replace("+", "");
+}
+function parseNumInput(str) {
+  if (!str) return 0;
+  let s = String(str).trim().replace(/,/g, "");
+  for (let i = JP_UNITS.length - 1; i >= 1; i--) {
+    if (s.endsWith(JP_UNITS[i])) {
+      const n = parseFloat(s.slice(0, -JP_UNITS[i].length));
+      return isNaN(n) ? 0 : Math.floor(n * Math.pow(10, i * 4));
+    }
+  }
+  const v = Number(s);
+  return isNaN(v) ? 0 : Math.floor(v);
+}
+
+/* =========================================================================
+   3. MASTER DATA (17 MONSTERS & 41 RINGS)
+   ========================================================================= */
+const MONSTERS = [
+  { id: 0, area: "normal", rarity: "N", name_jp: "スライム", name_it: "Slime", base: 10, desc_jp: "勝利15%自動配合+1", desc_it: "15% Vittoria Fusione+1" },
+  { id: 1, area: "normal", rarity: "R", name_jp: "ゴブリン", name_it: "Goblin", base: 15, desc_jp: "獲得G+25%・モン使OP+3%", desc_it: "Oro+25% / Domatore+3%" },
+  { id: 2, area: "normal", rarity: "SR", name_jp: "ゴーレム", name_it: "Golem", base: 30, desc_jp: "待機-5秒・被ダメ-10%", desc_it: "Attesa-5s / Danni subiti-10%" },
+  { id: 3, area: "normal", rarity: "UR", name_jp: "ワイバーン", name_it: "Viverna", base: 50, desc_jp: "跳躍OP+2階・獲得Exp+30%", desc_it: "Salto+2 / Exp+30%" },
+  { id: 4, area: "normal", rarity: "LEG", name_jp: "ドラゴン", name_it: "Drago", base: 100, desc_jp: "総戦力×1.2・ボス与ダメ+10%", desc_it: "Potenza x1.2 / Danni Boss+10%" },
+  { id: 5, area: "abyss", rarity: "ABY", name_jp: "アビス・スライム", name_it: "Slime Abissale", base: 10000, desc_jp: "勝利30%自動配合+1", desc_it: "30% Vittoria Fusione+1" },
+  { id: 6, area: "abyss", rarity: "ABY", name_jp: "カオス・ドラゴン", name_it: "Drago Caos", base: 25000, desc_jp: "総戦力×1.5", desc_it: "Potenza x1.5" },
+  { id: 7, area: "abyss", rarity: "ABY", name_jp: "クロノス・ゴーレム", name_it: "Golem Chronos", base: 15000, desc_jp: "待機-15秒", desc_it: "Attesa-15s" },
+  { id: 8, area: "abyss", rarity: "ABY", name_jp: "ミミック・ロード", name_it: "Signore Mimic", base: 12000, desc_jp: "G・Exp×2", desc_it: "Oro & Exp x2" },
+  { id: 9, area: "abyss", rarity: "ABY", name_jp: "セラフィム・フォールン", name_it: "Serafino Caduto", base: 20000, desc_jp: "天使OP×2", desc_it: "OP Angelo x2" },
+  { id: 10, area: "abyss", rarity: "ABY", name_jp: "エターナル・ゼロ", name_it: "Zero Eterno", base: 50000, desc_jp: "戻し×0.9・ボス与ダメ+20%", desc_it: "Ritorno x0.9 / Boss+20%" },
+  { id: 11, area: "void", rarity: "VOID", name_jp: "ヴォイド・スライム", name_it: "Slime del Vuoto", base: 100000, desc_jp: "勝利50%自動配合+5", desc_it: "50% Vittoria Fusione+5" },
+  { id: 12, area: "void", rarity: "VOID", name_jp: "オメガ・ドラゴン", name_it: "Drago Omega", base: 250000, desc_jp: "総戦力×2.5", desc_it: "Potenza x2.5" },
+  { id: 13, area: "void", rarity: "VOID", name_jp: "クロノス・ロード", name_it: "Signore Chronos", base: 150000, desc_jp: "待機-60秒", desc_it: "Attesa-60s" },
+  { id: 14, area: "void", rarity: "VOID", name_jp: "アビス・ファントム", name_it: "Fantasma Abisso", base: 120000, desc_jp: "G・Exp×5・虚無遭遇+15%", desc_it: "Oro/Exp x5 / Enc.Vuoto+15%" },
+  { id: 15, area: "void", rarity: "VOID", name_jp: "セラフィム・ゴッド", name_it: "Dio Serafino", base: 200000, desc_jp: "天使OP×5・転生倍率+0.5", desc_it: "Angelo x5 / Molt.Rin+0.5" },
+  { id: 16, area: "void", rarity: "VOID", name_jp: "インフィニティ・ゼロ", name_it: "Infinito Zero", base: 500000, desc_jp: "OP消滅50%無効・ボス与ダメ+50%", desc_it: "50% Scudo OP / Boss+50%" }
+];
+
+const RING_TYPES = [
+  { id: 0, name_jp: "①最下層", name_it: "①Abisso", vals:, unit: "%" },
+  { id: 1, name_jp: "②跳躍", name_it: "②Salto", vals:, unit: "F" },
+  { id: 2, name_jp: "③Key", name_it: "③Chiave", vals:, unit: "F" },
+  { id: 3, name_jp: "④モン使", name_it: "④Domatore", vals:, unit: "%" },
+  { id: 4, name_jp: "⑤ゴールド", name_it: "⑤Oro", vals:, unit: "%" },
+  { id: 5, name_jp: "⑥経験値", name_it: "⑥Exp", vals:, unit: "%" },
+  { id: 6, name_jp: "⑦天使", name_it: "⑦Angelo", vals:, unit: "" },
+  { id: 7, name_jp: "⑧タイム", name_it: "⑧Tempo", vals:, unit: "s" }
+];
+const RARITIES = ["N", "R", "SR", "UR", "LEG"];
+const RARITY_PRICES =;
+/* Fix RING_TYPES & RARITY_PRICES values */
+RING_TYPES[0].vals =;
+RING_TYPES[1].vals =;
+RING_TYPES[2].vals =;
+RING_TYPES[3].vals =;
+RING_TYPES[4].vals =;
+RING_TYPES[5].vals =;
+RING_TYPES[6].vals =;
+RING_TYPES[7].vals =;
+const RARITY_PRICES_LIST =;
+
+/* =========================================================================
+   4. GAME STATE & SAVE/LOAD
+   ========================================================================= */
+const GM_PASSCODE = "GM777"; // Secret GM Passcode
+let secretTapCount = 0;
+
+function makeMon(id) {
+  const m = MONSTERS[id];
+  return { uid: Date.now() + Math.random(), id: id, base: m.base, lv: 1, exp: 0, fuse: 0, reb: 0 };
+}
+
+function defaultState() {
+  return {
+    lang: "jp",
+    theme: "dark",
+    uiMode: "std",
+    title: "駆け出しの計算士",
+    gold: 0,
+    area: "normal",
+    floors: { normal: 1, ura: 100001, abyss: 1000001, void: 5000001 },
+    maxFloor: 1,
+    areaClears: { normal: false, ura: false, abyss: false },
+    pity: 0,
+    loseStreak: 0,
+    party: [makeMon(0), makeMon(0), makeMon(0)],
+    box: [],
+    boxMax: 10,
+    dexCounts: new Array(17).fill(0),
+    ringStock: [], // array of {type: 0-7, rar: 0-4}
+    ringUnlocked: new Array(40).fill(false),
+    abyssRing: false,
+    permBuffs: { goldLv: 0, timeLv: 0, expLv: 0 },
+    voidCrystals: 0,
+    gmUnlocked: false,
+    gmZeroWait: false,
+    online: {
+      fbUrl: "",
+      roomId: "",
+      playerId: "p_" + Math.floor(Math.random() * 1e9),
+      playerName: "Player" + Math.floor(Math.random() * 999),
+      guildId: "",
+      helperRent: null, // {listingId, mon, ownerName}
+      trainOut: null    // {listingId, monUid}
+    }
+  };
+}
+
+let state = defaultState();
+let battleTimer = 0;
+let battleInterval = null;
+let autoBattle = false;
+let onlineCache = { players: {}, chat: {}, market: {}, history: [], rentals: {}, guilds: {} };
+
+function saveGame(notify = false) {
+  try {
+    localStorage.setItem("diario_calc_rpg_v1", JSON.stringify(state));
+    if (notify) addLog("[SAVE] Saved to browser.");
+  } catch (e) {}
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem("diario_calc_rpg_v1");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = Object.assign(defaultState(), parsed);
+      state.floors = Object.assign({ normal: 1, ura: 100001, abyss: 1000001, void: 5000001 }, parsed.floors || {});
+      state.areaClears = Object.assign({ normal: false, ura: false, abyss: false }, parsed.areaClears || {});
+      state.permBuffs = Object.assign({ goldLv: 0, timeLv: 0, expLv: 0 }, parsed.permBuffs || {});
+      state.online = Object.assign(defaultState().online, parsed.online || {});
+    }
+  } catch (e) {}
+}
+
+function exportSave() {
+  const str = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  document.getElementById("txt-save-io").value = str;
+  addLog("[EXPORT] Save string generated.");
+}
+
+function importSave() {
+  try {
+    const str = document.getElementById("txt-save-io").value.trim();
+    if (!str) return;
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(str))));
+    state = Object.assign(defaultState(), parsed);
+    saveGame(true);
+    renderAll();
+  } catch (e) {
+    alert("Invalid save string!");
+  }
+}
+
+function hardReset() {
+  if (!confirm("Reset ALL save data?")) return;
+  localStorage.removeItem("diario_calc_rpg_v1");
+  state = defaultState();
+  renderAll();
+}
+
+/* =========================================================================
+   5. STAT & BONUS CALCULATOR
+   ========================================================================= */
+function getActiveParty() {
+  return state.party.map((m, idx) => {
+    if (idx === 2 && state.online.helperRent && state.online.helperRent.mon) {
+      return state.online.helperRent.mon;
+    }
+    return m;
+  });
+}
+
+function getRingTotals() {
+  const sums =;
+  for (let t = 0; t < 8; t++) {
+    for (let r = 0; r < 5; r++) {
+      if (state.ringUnlocked[t * 5 + r]) {
+        sums[t] += RING_TYPES[t].vals[r];
+      }
+    }
+  }
+  return sums;
+}
+
+function calcStats() {
+  const p = getActiveParty();
+  const rSum = getRingTotals();
+
+  let powerMult = 1;
+  let goldAddPct = rSum[4];
+  let expAddPct = rSum[5];
+  let goldMult = Math.pow(1.1, state.permBuffs.goldLv);
+  let expMult = Math.pow(1.5, state.permBuffs.expLv);
+  let waitSec = 60 - rSum[7] - (state.permBuffs.timeLv * 10);
+  let tameAdd = rSum[3];
+  let abyssOP = rSum[0];
+  let jumpMax = rSum[1];
+  let keyAdd = rSum[2];
+  let angelAdd = rSum[6];
+  let angelMult = 1;
+  let bossDmgAdd = 0;
+  let dmgTakenReduce = 0;
+  let voidEncAdd = 0;
+  let rebBonusAdd = 0;
+  let voidShieldPct = 0;
+  let returnMult = 1;
+
+  let abyssMonCount = 0;
+
+  p.forEach(m => {
+    if (m.id >= 5 && m.id <= 10) abyssMonCount++;
+    switch (m.id) {
+      case 1: goldAddPct += 25; tameAdd += 3; break;
+      case 2: waitSec -= 5; dmgTakenReduce += 10; break;
+      case 3: jumpMax += 2; expAddPct += 30; break;
+      case 4: powerMult += 0.2; bossDmgAdd += 10; break;
+      case 6: powerMult += 0.5; break;
+      case 7: waitSec -= 15; break;
+      case 8: goldMult *= 2; expMult *= 2; break;
+      case 9: angelMult += 1; break;
+      case 10: returnMult *= 0.9; bossDmgAdd += 20; break;
+      case 12: powerMult += 1.5; break;
+      case 13: waitSec -= 60; break;
+      case 14: goldMult *= 5; expMult *= 5; voidEncAdd += 15; break;
+      case 15: angelMult += 4; rebBonusAdd += 0.5; break;
+      case 16: voidShieldPct += 50; bossDmgAdd += 50; break;
+    }
+  });
+
+  if (state.abyssRing) {
+    bossDmgAdd += 50;
+    dmgTakenReduce += 25;
+  }
+  if (state.area === "void" && abyssMonCount === 3) {
+    powerMult *= 2;
+  }
+
+  let rawSum = 0;
+  let maxSingle = 0;
+  p.forEach(m => {
+    const s = (m.fuse + m.base) * m.lv;
+    rawSum += s;
+    if (s * powerMult > maxSingle) maxSingle = s * powerMult;
+  });
+
+  const totalPower = Math.floor(rawSum * powerMult);
+  const finalWait = state.gmZeroWait ? 0 : Math.max(5, waitSec);
+  const totalGoldMult = (1 + goldAddPct / 100) * goldMult;
+  const totalExpMult = (1 + expAddPct / 100) * expMult;
+  const totalAngel = Math.floor(angelAdd * angelMult);
+
+  return {
+    totalPower, maxSingle, finalWait, totalGoldMult, totalExpMult,
+    tameChance: 10 + tameAdd,
+    abyssChance: abyssOP,
+    jumpMax, keyAdd, totalAngel,
+    bossDmgMult: 1 + bossDmgAdd / 100,
+    dmgTakenMult: Math.max(0.1, 1 - dmgTakenReduce / 100),
+    voidEncChance: 10 + voidEncAdd,
+    rebBonusAdd, voidShieldPct, returnMult,
+    abyssMonCount
+  };
+}
+/* Ensure array literals are explicitly populated */
+RING_TYPES[0].vals =;
+RING_TYPES[1].vals =;
+RING_TYPES[2].vals =;
+RING_TYPES[3].vals =;
+RING_TYPES[4].vals =;
+RING_TYPES[5].vals =;
+RING_TYPES[6].vals =;
+RING_TYPES[7].vals =;
+const RING_BUY_COSTS =;
+
+/* =========================================================================
+   6. AREA UNLOCKS, ENEMY GENERATION & BATTLE ENGINE
+   ========================================================================= */
+function isAreaUnlocked(area) {
+  if (area === "normal") return true;
+  if (area === "ura") return state.areaClears.normal;
+  if (area === "abyss") {
+    const dexDone = [0,1,2,3,4].every(id => state.dexCounts[id] >= 5);
+    return state.areaClears.ura && dexDone;
+  }
+  if (area === "void") {
+    const dexDone = [5,6,7,8,9,10].every(id => state.dexCounts[id] >= 3);
+    return state.areaClears.abyss && dexDone;
+  }
+  return false;
+}
+
+function getEnemyInfo(area, floor) {
+  if (area === "normal") {
+    if (floor % 1000 === 0) return { type: "gatekeeper", power: floor * 50, name: "門番 (Gatekeeper)" };
+    if (floor % 10 === 0) return { type: "boss", power: floor * 35, name: "ボス (Boss)" };
+    return { type: "mob", power: floor * 15, name: "魔物 (Monster)" };
+  }
+  if (area === "ura") {
+    if (floor % 10000 === 0) return { type: "gatekeeper", power: floor * 50, name: "裏門番 (Ura Gatekeeper)" };
+    if (floor % 10 === 0) return { type: "boss", power: floor * 35, name: "裏ボス (Ura Boss)" };
+    return { type: "mob", power: floor * 15, name: "裏魔物 (Ura Monster)" };
+  }
+  if (area === "abyss") {
+    if (floor % 10000 === 0) return { type: "boss", power: floor * 5000, name: "深淵ボス (Abyss Boss)" };
+    return { type: "mob", power: floor * 1000, name: "深淵魔物 (Abyss Monster)" };
+  }
+  if (area === "void") {
+    if (floor % 10000 === 0) return { type: "boss", power: floor * 50000, name: "虚無ボス (Void Boss)" };
+    return { type: "mob", power: floor * 10000, name: "虚無魔物 (Void Monster)" };
+  }
+  return { type: "mob", power: 15, name: "Mob" };
+}
+
+function addLog(msg) {
+  const el = document.getElementById("battle-log");
+  if (!el) return;
+  const now = new Date();
+  const ts = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+  el.textContent = `[${ts}] ${msg}\n` + el.textContent;
+  if (el.textContent.length > 6000) el.textContent = el.textContent.slice(0, 6000);
+}
+
+function changeArea() {
+  const sel = document.getElementById("sel-area").value;
+  if (!isAreaUnlocked(sel)) {
+    alert("Area locked!");
+    renderAll();
+    return;
+  }
+  state.area = sel;
+  state.pity = 0;
+  state.loseStreak = 0;
+  renderAll();
+}
+
+function toggleAutoBattle() {
+  autoBattle = !autoBattle;
+  if (autoBattle && battleTimer <= 0) startBattle(1);
+  renderAll();
+}
+
+function startBattle(batchCount = 1) {
+  if (battleTimer > 0) return;
+  const st = calcStats();
+  if (st.finalWait <= 0) {
+    executeBattle(batchCount);
+    if (autoBattle) setTimeout(() => { if (autoBattle) startBattle(1); }, 150);
+    return;
+  }
+  battleTimer = st.finalWait;
+  renderBattleHeader();
+  if (battleInterval) clearInterval(battleInterval);
+  battleInterval = setInterval(() => {
+    battleTimer--;
+    renderBattleHeader();
+    if (battleTimer <= 0) {
+      clearInterval(battleInterval);
+      battleInterval = null;
+      executeBattle(batchCount);
+      if (autoBattle) startBattle(1);
+    }
+  }, 1000);
+}
+
+function executeBattle(batchCount = 1) {
+  const area = state.area;
+  const st = calcStats();
+  const floor = state.floors[area];
+  const enemy = getEnemyInfo(area, floor);
+
+  // Void 10% encounter check
+  if (area === "void" && batchCount === 1) {
+    if (Math.random() * 100 >= st.voidEncChance) {
+      state.floors.void += 1 + st.keyAdd;
+      if (state.floors.void > state.maxFloor) state.maxFloor = state.floors.void;
+      addLog(`[VOID] 敵なし (No enemy) -> B${fmtNum(state.floors.void)}F`);
+      saveGame();
+      renderAll();
+      return;
+    }
+  }
+
+  // Batch 100 in Ura if Power >= Enemy * 10
+  if (batchCount === 100 && area === "ura" && st.totalPower >= enemy.power * 10) {
+    let totalG = 0, totalExp = 0;
+    for (let i = 0; i < 100; i++) {
+      const f = state.floors.ura;
+      const e = getEnemyInfo("ura", f);
+      if (st.totalPower < e.power * 10) break;
+      totalG += f * 10 * st.totalGoldMult;
+      totalExp += (Math.random() * 100 + 1) * (f / 10 + 1) * st.totalExpMult;
+      const skipIn = Math.max(1, Math.min(1000, parseInt(document.getElementById("inp-skip").value) || 1));
+      const rebSum = Math.max(1, getActiveParty().reduce((a, b) => a + b.reb, 0));
+      const jump = st.jumpMax > 0 ? (Math.floor(Math.random() * Math.min(10, st.jumpMax)) + 1) : 0;
+      let step = (1 + st.keyAdd + jump + skipIn) * rebSum;
+      const nextGate = Math.ceil((f + 1) / 10000) * 10000;
+      if (f < nextGate && f + step >= nextGate) step = nextGate - f;
+      if (f + step >= 1000000) { state.floors.ura = 1000000; break; }
+      state.floors.ura += step;
+    }
+    state.gold += Math.floor(totalG);
+    grantPartyExp(totalExp);
+    if (state.floors.ura > state.maxFloor) state.maxFloor = state.floors.ura;
+    addLog(`[URA x100] +${fmtNum(totalG)}G / +${fmtNum(totalExp)}Exp -> B${fmtNum(state.floors.ura)}F`);
+    saveGame();
+    renderAll();
+    return;
+  }
+
+  // Simulate Combat (Party goes first, alternating turns)
+  const isBoss = (enemy.type === "boss" || enemy.type === "gatekeeper");
+  const pAtk = Math.floor(st.totalPower * (isBoss ? st.bossDmgMult : 1));
+  const eAtk = Math.floor(enemy.power * st.dmgTakenMult);
+  let pHp = st.totalPower;
+  let eHp = enemy.power;
+  let turns = 0;
+
+  while (pHp > 0 && eHp > 0 && turns < 100) {
+    turns++;
+    eHp -= pAtk;
+    if (eHp <= 0) break;
+    pHp -= eAtk;
+  }
+
+  const win = eHp <= 0;
+  const oneTurnKill = win && turns === 1;
+
+  if (win || area === "abyss") {
+    if (win) state.loseStreak = 0;
+    const expGain = (Math.random() * 100 + 1) * (floor / 10 + 1) * st.totalExpMult;
+    const goldGain = Math.floor(floor * 10 * st.totalGoldMult);
+    state.gold += goldGain;
+    grantPartyExp(expGain);
+
+    // Auto-fuse passives on win
+    if (win) {
+      getActiveParty().forEach((m, idx) => {
+        if (m.id === 0 && Math.random() < 0.15) m.fuse += 1;
+        if (m.id === 5 && Math.random() < 0.30) m.fuse += 1;
+        if (m.id === 11 && Math.random() < 0.50) m.fuse += 5;
+      });
+    }
+
+    // Tame check (1-100)
+    if (win && Math.floor(Math.random() * 100) + 1 <= st.tameChance) {
+      rollMonsterDrop(area);
+    }
+
+    // Abyss Ring drop (Abyss Boss 10%)
+    if (win && area === "abyss" && enemy.type === "boss" && !state.abyssRing && Math.random() < 0.10) {
+      state.abyssRing = true;
+      addLog(`[DROP] アビス指輪 (Abyss Ring) 獲得！`);
+      pushSystemChat(`アビス指輪を獲得しました！`);
+    }
+
+    // Area Clear Checks
+    if (win && area === "normal" && floor >= 100000) {
+      state.areaClears.normal = true;
+      addLog(`[CLEAR] 表世界B100,000F門番撃破！裏世界解放！`);
+      pushSystemChat(`表世界B100,000Fを制覇！`);
+    }
+    if (win && area === "ura" && floor >= 1000000) {
+      state.areaClears.ura = true;
+      addLog(`[CLEAR] 裏世界B1,000,000F門番撃破！`);
+      pushSystemChat(`裏世界B1,000,000Fを制覇！`);
+    }
+    if (win && area === "abyss" && floor >= 5000000) {
+      state.areaClears.abyss = true;
+      addLog(`[CLEAR] 深淵B5,000,000Fボス撃破！`);
+      pushSystemChat(`深淵B5,000,000Fを制覇！`);
+    }
+
+    // Void One-turn kill restores 1 missing Ring OP
+    if (oneTurnKill && area === "void") {
+      const locked = [];
+      state.ringUnlocked.forEach((v, i) => { if (!v) locked.push(i); });
+      if (locked.length > 0) {
+        const pick = locked[Math.floor(Math.random() * locked.length)];
+        state.ringUnlocked[pick] = true;
+        addLog(`[VOID RECOVER] ワンパン勝利で指輪OPを1個返還！`);
+      }
+    }
+
+    // Stair / Floor Progression
+    if (win) {
+      advanceFloor(area, floor, st, oneTurnKill);
+    } else {
+      // Abyss loss still grants rewards, counts loseStreak
+      state.loseStreak++;
+      if (state.loseStreak >= 10) {
+        state.loseStreak = 0;
+        const mult = Math.min(1, 0.8 / st.returnMult);
+        state.floors.abyss = Math.max(1000001, Math.floor(state.floors.abyss * mult));
+        addLog(`[ABYSS] 10連敗により階層後退 -> B${fmtNum(state.floors.abyss)}F`);
+      }
+    }
+    addLog(`${win ? "WIN" : "LOSE(報酬有)"} B${fmtNum(floor)}F | +${fmtNum(goldGain)}G +${fmtNum(expGain)}Exp`);
+  } else {
+    // Defeat in Normal, Ura, Void
+    state.loseStreak++;
+    if (area === "normal") {
+      state.floors.normal = Math.max(1, state.floors.normal - 1);
+      addLog(`[LOSE] 敗北… 1階戻って B${fmtNum(state.floors.normal)}F`);
+    } else if (area === "ura") {
+      state.floors.ura = Math.max(100001, state.floors.ura - 1);
+      addLog(`[LOSE] 敗北… 1階戻って B${fmtNum(state.floors.ura)}F`);
+    } else if (area === "void") {
+      handleVoidDefeat(st);
+    }
+  }
+
+  saveGame();
+  renderAll();
+}
+
+function advanceFloor(area, floor, st, oneTurnKill) {
+  state.pity++;
+  const pityThresholds =;
+  const thresh = pityThresholds[Math.min(9, state.pity - 1)];
+  const roll = Math.floor(Math.random() * 100) + 1;
+  const abyssInstant = roll <= st.abyssChance;
+  const stairSuccess = oneTurnKill || abyssInstant || (roll <= thresh) || (state.pity >= 10);
+
+  if (!stairSuccess) return;
+  state.pity = 0;
+
+  const jump = st.jumpMax > 0 ? (Math.floor(Math.random() * Math.min(10, st.jumpMax)) + 1) : 0;
+  const skipIn = Math.max(1, Math.min(1000, parseInt(document.getElementById("inp-skip").value) || 1));
+
+  if (area === "normal") {
+    let step = 1 + st.keyAdd + jump;
+    const nextGate = Math.ceil((floor + 1) / 1000) * 1000;
+    if (floor < nextGate && floor + step >= nextGate) step = nextGate - floor;
+    state.floors.normal = Math.min(100000, floor + step);
+  } else if (area === "ura") {
+    const rebSum = Math.max(1, getActiveParty().reduce((a, b) => a + b.reb, 0));
+    let step = (1 + st.keyAdd + jump + skipIn) * rebSum;
+    const nextGate = Math.ceil((floor + 1) / 10000) * 10000;
+    if (floor < nextGate && floor + step >= nextGate) step = nextGate - floor;
+    state.floors.ura = Math.min(1000000, floor + step);
+  } else if (area === "abyss") {
+    let step = skipIn + st.keyAdd + jump;
+    const nextBoss = Math.ceil((floor + 1) / 10000) * 10000;
+    if (floor < nextBoss && floor + step >= nextBoss) step = nextBoss - floor;
+    state.floors.abyss = Math.min(5000000, floor + step);
+  } else if (area === "void") {
+    let step = 1 + st.keyAdd + jump;
+    const nextBoss = Math.ceil((floor + 1) / 10000) * 10000;
+    if (floor < nextBoss && floor + step >= nextBoss) step = nextBoss - floor;
+    state.floors.void = floor + step;
+  }
+  if (state.floors[area] > state.maxFloor) state.maxFloor = state.floors[area];
+}
+
+function handleVoidDefeat(st) {
+  if (state.voidCrystals > 0) {
+    state.voidCrystals--;
+    addLog(`[VOID SHIELD] 虚無の結晶を消費(残${state.voidCrystals})`);
+    return;
+  }
+  if (Math.random() * 100 >= st.voidShieldPct) {
+    const unlocked = [];
+    state.ringUnlocked.forEach((v, i) => { if (v) unlocked.push(i); });
+    if (unlocked.length > 0) {
+      const pick = unlocked[Math.floor(Math.random() * unlocked.length)];
+      state.ringUnlocked[pick] = false;
+      addLog(`[VOID] 指輪OPが1個ランダム消滅…`);
+    }
+  }
+  if (state.loseStreak >= 10) {
+    state.loseStreak = 0;
+    const mult = Math.min(1, 0.8 / st.returnMult);
+    state.floors.void = Math.max(5000001, Math.floor(state.floors.void * mult));
+    const rebLoss = (st.abyssMonCount === 3) ? 5 : 10;
+    state.party.forEach(m => {
+      const cp = Math.floor(m.reb / 50) * 50;
+      m.reb = Math.max(cp, m.reb - rebLoss);
+    });
+    addLog(`[VOID 10連敗] 階層後退 & 転生-${rebLoss}回`);
+  }
+}
+
+function grantPartyExp(exp) {
+  state.party.forEach(m => {
+    m.exp += exp;
+    while (m.exp >= m.lv * 10) { m.exp -= m.lv * 10; m.lv++; }
+  });
+}
+
+function rollMonsterDrop(area) {
+  let id = 0;
+  if (area === "normal" || area === "ura") {
+    const r = Math.floor(Math.random() * 100) + 1;
+    if (r <= 50) id = 0; else if (r <= 80) id = 1;
+    else if (r <= 94) id = 2; else if (r <= 99) id = 3; else id = 4;
+  } else if (area === "abyss") id = 5 + Math.floor(Math.random() * 6);
+  else if (area === "void") id = 11 + Math.floor(Math.random() * 6);
+  state.dexCounts[id]++;
+  const mName = state.lang === "jp" ? MONSTERS[id].name_jp : MONSTERS[id].name_it;
+  if (state.box.length < state.boxMax) {
+    state.box.push(makeMon(id));
+    addLog(`[TAME] ${mName} 仲間入り！`);
+  } else {
+    addLog(`[TAME] ${mName} (BOX満杯・図鑑+1)`);
+  }
+}
+/* =========================================================================
+   7. PARTY, BOX, FUSION, REBIRTH & PERMANENT BUFFS
+   ========================================================================= */
+function swapToParty(boxIdx, partySlot) {
+  if (partySlot === 2 && state.online.helperRent) {
+    alert("助っ人レンタル中は第3枠を入れ替えできません。");
+    return;
+  }
+  const bMon = state.box[boxIdx];
+  const pMon = state.party[partySlot];
+  state.party[partySlot] = bMon;
+  state.box[boxIdx] = pMon;
+  saveGame();
+  renderAll();
+}
+
+function fuseMonster(partySlot, boxIdx) {
+  if (partySlot === 2 && state.online.helperRent) return;
+  const target = state.party[partySlot];
+  const fodder = state.box[boxIdx];
+  const st = calcStats();
+  const gain = 1 + st.totalAngel + Math.floor(fodder.fuse / 10);
+  target.fuse += gain;
+  state.box.splice(boxIdx, 1);
+  addLog(`[FUSE] 配合完了！配合+${gain} (現在:${target.fuse})`);
+  saveGame();
+  renderAll();
+}
+
+function autoFuseSame() {
+  const st = calcStats();
+  let count = 0;
+  for (let i = state.box.length - 1; i >= 0; i--) {
+    const fodder = state.box[i];
+    const pIdx = state.party.findIndex((p, idx) => !(idx === 2 && state.online.helperRent) && p.id === fodder.id);
+    if (pIdx !== -1) {
+      const gain = 1 + st.totalAngel + Math.floor(fodder.fuse / 10);
+      state.party[pIdx].fuse += gain;
+      state.box.splice(i, 1);
+      count++;
+    }
+  }
+  if (count > 0) {
+    addLog(`[AUTO-FUSE] 同種${count}体を一括配合しました！`);
+    saveGame();
+    renderAll();
+  }
+}
+
+function rebirthMonster(partySlot) {
+  if (partySlot === 2 && state.online.helperRent) return;
+  const m = state.party[partySlot];
+  if (m.lv < 100) return;
+  const st = calcStats();
+  const rebMult = 1 + (m.fuse / 2) + (m.reb * 0.2) + st.rebBonusAdd;
+  m.base = Math.floor((m.base + m.fuse * 10) * rebMult);
+  m.lv = 1;
+  m.exp = 0;
+  m.fuse = 0;
+  m.reb += 1;
+  addLog(`[REBIRTH] 転生完了！新基礎ステ:${fmtNum(m.base)} (転生${m.reb}回)`);
+  pushSystemChat(`モンスターを転生させました！(転生${m.reb}回目)`);
+  saveGame();
+  renderAll();
+}
+
+function releaseBoxMon(boxIdx) {
+  state.box.splice(boxIdx, 1);
+  saveGame();
+  renderAll();
+}
+
+function expandBox() {
+  if (state.gold < 1000) return;
+  state.gold -= 1000;
+  state.boxMax += 1;
+  saveGame();
+  renderAll();
+}
+
+function buyPermBuff(type) {
+  if (type === "gold" && state.gold >= 5e10) {
+    state.gold -= 5e10;
+    state.permBuffs.goldLv++;
+  } else if (type === "time" && state.gold >= 1e11) {
+    state.gold -= 1e11;
+    state.permBuffs.timeLv++;
+  } else if (type === "exp" && state.gold >= 4.5e10) {
+    state.gold -= 4.5e10;
+    state.permBuffs.expLv++;
+  } else if (type === "voidCrystal" && state.gold >= 1e8 && state.voidCrystals < 3) {
+    state.gold -= 1e8;
+    state.voidCrystals++;
+  } else {
+    return;
+  }
+  saveGame();
+  renderAll();
+}
+
+/* =========================================================================
+   8. CASINO (ORIGINAL 50% DOUBLE OR NOTHING, MAX 500,000,000G)
+   ========================================================================= */
+function setBetRatio(ratio) {
+  const maxAllowed = Math.min(500000000, Math.floor(state.gold * ratio));
+  document.getElementById("inp-bet").value = Math.max(1, maxAllowed);
+}
+
+function setBetMax() {
+  const maxAllowed = Math.min(500000000, Math.floor(state.gold));
+  document.getElementById("inp-bet").value = Math.max(1, maxAllowed);
+}
+
+function playCasino() {
+  let bet = parseNumInput(document.getElementById("inp-bet").value);
+  if (bet <= 0) return;
+  if (bet > 500000000) bet = 500000000;
+  if (state.gold < bet) {
+    document.getElementById("casino-result").textContent = "Gが足りません (Insufficient G)";
+    return;
+  }
+  state.gold -= bet;
+  const win = Math.random() < 0.5;
+  const resEl = document.getElementById("casino-result");
+  if (win) {
+    const payout = bet * 2;
+    state.gold += payout;
+    resEl.innerHTML = `<span class="ok">WIN!! +${fmtNum(bet)}G (獲得: ${fmtNum(payout)}G)</span>`;
+    addLog(`[CASINO] 50%勝負勝利！ +${fmtNum(bet)}G`);
+  } else {
+    resEl.innerHTML = `<span class="danger">LOSE... -${fmtNum(bet)}G</span>`;
+    addLog(`[CASINO] 50%勝負敗北… -${fmtNum(bet)}G`);
+  }
+  saveGame();
+  renderAll();
+}
+/* =========================================================================
+   9. RING GACHA, BUY BY RARITY & 3-MIX SYNTHESIS (41 SLOTS)
+   ========================================================================= */
+function rollGachaRarity(tier) {
+  const r = Math.random() * 100;
+  if (tier === 1) {
+    if (r < 50) return 0; // N 50%
+    if (r < 80) return 1; // R 30%
+    if (r < 94) return 2; // SR 14%
+    if (r < 99) return 3; // UR 5%
+    return 4;             // LEG 1%
+  } else {
+    if (r < 45) return 0; // N 45%
+    if (r < 75) return 1; // R 30%
+    if (r < 95) return 2; // SR 20%
+    if (r < 98) return 3; // UR 3%
+    return 4;             // LEG 2%
+  }
+}
+
+function pullGacha(tier, count = 1) {
+  const unitCost = tier === 1 ? 1000 : 5000;
+  const totalCost = unitCost * count;
+  if (state.gold < totalCost) return;
+  state.gold -= totalCost;
+  for (let i = 0; i < count; i++) {
+    const rar = rollGachaRarity(tier);
+    const type = Math.floor(Math.random() * 8);
+    state.ringStock.push({ type, rar });
+  }
+  addLog(`[RING] 闇市ガチャx${count}回実行 (ストック:${state.ringStock.length})`);
+  saveGame();
+  renderAll();
+}
+
+function buyRingByRarity(rarIdx) {
+  const cost = RING_BUY_COSTS[rarIdx];
+  if (state.gold < cost) return;
+  state.gold -= cost;
+  const type = Math.floor(Math.random() * 8);
+  state.ringStock.push({ type, rar: rarIdx });
+  addLog(`[RING] ${RARITIES[rarIdx]}指輪をランダム購入 (ストック:${state.ringStock.length})`);
+  saveGame();
+  renderAll();
+}
+
+function mixRings(times = 1) {
+  let done = 0;
+  let newUnlock = 0;
+  for (let i = 0; i < times; i++) {
+    if (state.ringStock.length < 3) break;
+    state.ringStock.splice(0, 3);
+    const idx = Math.floor(Math.random() * 40);
+    if (!state.ringUnlocked[idx]) {
+      state.ringUnlocked[idx] = true;
+      newUnlock++;
+    }
+    done++;
+  }
+  if (done > 0) {
+    addLog(`[SYNTH] 3つ混ぜ合成x${done}回実行！(新規OP刻印: +${newUnlock})`);
+    if (newUnlock > 0) pushSystemChat(`指輪合成で新規OPを${newUnlock}個刻印しました！`);
+    saveGame();
+    renderAll();
+  }
+}
+
+function mixRingsAll() {
+  const maxTimes = Math.floor(state.ringStock.length / 3);
+  if (maxTimes > 0) mixRings(maxTimes);
+}
+
+function getRingUnlockedCount() {
+  return state.ringUnlocked.filter(Boolean).length + (state.abyssRing ? 1 : 0);
+}
+
+/* =========================================================================
+   10. FIREBASE REST API ONLINE ENGINE
+   ========================================================================= */
+function isOnline() {
+  return Boolean(state.online.fbUrl && state.online.roomId);
+}
+
+function fbEndpoint(path) {
+  const base = state.online.fbUrl.replace(/\/$/, "");
+  const room = encodeURIComponent(state.online.roomId);
+  return `${base}/rooms/${room}/${path}.json`;
+}
+
+async function fbGet(path) {
+  if (!isOnline()) return null;
+  const res = await fetch(fbEndpoint(path));
+  return await res.json();
+}
+
+async function fbPut(path, data) {
+  if (!isOnline()) return null;
+  const res = await fetch(fbEndpoint(path), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  return await res.json();
+}
+
+async function fbPost(path, data) {
+  if (!isOnline()) return null;
+  const res = await fetch(fbEndpoint(path), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  return await res.json();
+}
+
+async function fbPatch(path, data) {
+  if (!isOnline()) return null;
+  const res = await fetch(fbEndpoint(path), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  return await res.json();
+}
+
+async function fbDelete(path) {
+  if (!isOnline()) return null;
+  await fetch(fbEndpoint(path), { method: "DELETE" });
+}
+
+function connectFirebase() {
+  state.online.fbUrl = document.getElementById("inp-fb-url").value.trim();
+  state.online.roomId = document.getElementById("inp-room-id").value.trim();
+  const pName = document.getElementById("inp-player-name").value.trim();
+  if (pName) state.online.playerName = pName;
+  saveGame();
+  syncOnline(true);
+}
+
+async function syncOnline(manual = false) {
+  if (!isOnline()) {
+    renderAll();
+    return;
+  }
+  try {
+    const st = calcStats();
+    await fbPut(`players/${state.online.playerId}`, {
+      name: state.online.playerName,
+      title: state.title,
+      floor: state.maxFloor,
+      gold: state.gold,
+      rings: getRingUnlockedCount(),
+      power: st.maxSingle,
+      guildId: state.online.guildId || "",
+      updatedAt: Date.now()
+    });
+    const roomData = await fbGet("");
+    if (roomData) {
+      onlineCache.players = roomData.players || {};
+      onlineCache.chat = roomData.chat || {};
+      onlineCache.market = roomData.market || {};
+      onlineCache.history = Array.isArray(roomData.history) ? roomData.history : Object.values(roomData.history || {});
+      onlineCache.rentals = roomData.rentals || {};
+      onlineCache.guilds = roomData.guilds || {};
+      await processOnlineCallbacks();
+    }
+    if (manual) addLog("[ONLINE] 同期完了");
+  } catch (e) {
+    if (manual) addLog("[ONLINE] 通信エラー (URL/権限を確認)");
+  }
+  renderAll();
+}
+
+async function processOnlineCallbacks() {
+  // Check if my training monster was returned or completed
+  if (state.online.trainOut) {
+    const r = onlineCache.rentals[state.online.trainOut.listingId];
+    if (r && r.status === "completed") {
+      if (state.box.length < state.boxMax) {
+        state.box.push(r.mon);
+        state.dexCounts[r.mon.id]++;
+        addLog(`[RENTAL] 預けていたモンスターが成長して返却されました！`);
+        await fbDelete(`rentals/${state.online.trainOut.listingId}`);
+        state.online.trainOut = null;
+        saveGame();
+      }
+    }
+  }
+  // Check expired auctions
+  const now = Date.now();
+  for (const [id, item] of Object.entries(onlineCache.market)) {
+    if (item.mode === "auction" && now >= item.endTime && !item.settled) {
+      if (item.topBidderId === state.online.playerId) {
+        receiveMarketItem(item);
+        await recordTradeHistory(item.label, item.price);
+        await fbDelete(`market/${id}`);
+      } else if (!item.topBidderId && item.sellerId === state.online.playerId) {
+        receiveMarketItem(item);
+        await fbDelete(`market/${id}`);
+      }
+    }
+  }
+}
+
+async function sendChat() {
+  const inp = document.getElementById("inp-chat");
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = "";
+  if (!isOnline()) {
+    addLog(`[LOCAL CHAT] ${state.online.playerName}: ${msg}`);
+    return;
+  }
+  await fbPost("chat", { name: state.online.playerName, text: msg, sys: false, ts: Date.now() });
+  syncOnline();
+}
+
+async function pushSystemChat(text) {
+  if (!isOnline()) return;
+  await fbPost("chat", { name: state.online.playerName, text, sys: true, ts: Date.now() });
+}
+
+function canReceiveMonArea(monId) {
+  if (monId >= 5 && monId <= 10) return isAreaUnlocked("abyss");
+  if (monId >= 11 && monId <= 16) return isAreaUnlocked("void");
+  return true;
+}
+
+function receiveMarketItem(item) {
+  if (item.type === "mon") {
+    state.box.push(item.data);
+    state.dexCounts[item.data.id]++;
+  } else {
+    state.ringStock.push(item.data);
+  }
+}
+
+async function recordTradeHistory(label, price) {
+  const hist = onlineCache.history.slice(-29);
+  hist.push({ label, price, ts: Date.now() });
+  await fbPut("history", hist);
+}
+
+async function listMarketItem() {
+  if (!isOnline()) return alert("オンライン接続が必要です");
+  const type = document.getElementById("sel-sell-type").value;
+  const idx = parseInt(document.getElementById("sel-sell-item").value);
+  const mode = document.getElementById("sel-sell-mode").value;
+  const price = parseNumInput(document.getElementById("inp-sell-price").value);
+  if (isNaN(idx) || price <= 0) return;
+
+  let data, label, monId = -1;
+  if (type === "mon") {
+    data = state.box.splice(idx, 1)[0];
+    monId = data.id;
+    label = `${MONSTERS[data.id].name_jp}(Lv${data.lv}/配${data.fuse}/転${data.reb})`;
+  } else {
+    data = state.ringStock.splice(idx, 1)[0];
+    label = `指輪[${RARITIES[data.rar]}]${RING_TYPES[data.type].name_jp}`;
+  }
+  await fbPost("market", {
+    sellerId: state.online.playerId,
+    sellerName: state.online.playerName,
+    type, data, monId, label, mode, price,
+    endTime: mode === "auction" ? Date.now() + 600000 : 0,
+    topBidderId: "", topBidderName: ""
+  });
+  saveGame();
+  syncOnline(true);
+}
+
+async function buyOrBidMarket(id) {
+  const item = onlineCache.market[id];
+  if (!item) return;
+  if (item.type === "mon" && !canReceiveMonArea(item.monId)) {
+    return alert("該当エリア未到達のため購入できません！");
+  }
+  if (item.type === "mon" && state.box.length >= state.boxMax) {
+    return alert("モンスターBOXが満杯です！");
+  }
+  if (item.mode === "buyout") {
+    if (state.gold < item.price) return alert("Gが足りません");
+    state.gold -= item.price;
+    receiveMarketItem(item);
+    await recordTradeHistory(item.label, item.price);
+    await fbDelete(`market/${id}`);
+    addLog(`[MARKET] ${item.label} を ${fmtNum(item.price)}G で購入！`);
+  } else {
+    const bid = Math.floor(item.price * 1.1) + 1;
+    if (state.gold < bid) return alert(`入札には ${fmtNum(bid)}G 必要です`);
+    state.gold -= bid;
+    await fbPatch(`market/${id}`, {
+      price: bid,
+      topBidderId: state.online.playerId,
+      topBidderName: state.online.playerName
+    });
+    addLog(`[AUCTION] ${item.label} に ${fmtNum(bid)}G で入札！`);
+  }
+  saveGame();
+  syncOnline(true);
+}
+
+async function postRental() {
+  if (!isOnline()) return alert("オンライン接続が必要です");
+  const mode = document.getElementById("sel-rent-mode").value;
+  const idx = parseInt(document.getElementById("sel-rent-mon").value);
+  const fee = parseNumInput(document.getElementById("inp-rent-fee").value);
+  if (isNaN(idx)) return;
+  const mon = state.box.splice(idx, 1)[0];
+  const res = await fbPost("rentals", {
+    mode, mon,
+    ownerId: state.online.playerId,
+    ownerName: state.online.playerName,
+    guildId: state.online.guildId || "",
+    fee: Math.max(0, fee),
+    status: "open"
+  });
+  if (mode === "train" && res && res.name) {
+    state.online.trainOut = { listingId: res.name, monUid: mon.uid };
+  }
+  saveGame();
+  syncOnline(true);
+}
+
+async function takeRental(id) {
+  const r = onlineCache.rentals[id];
+  if (!r || r.status !== "open") return;
+  if (!canReceiveMonArea(r.mon.id)) return alert("該当エリア未到達のためレンタル不可！");
+  const isSameGuild = state.online.guildId && state.online.guildId === r.guildId;
+  const actualFee = isSameGuild ? 0 : r.fee;
+
+  if (r.mode === "helper") {
+    const monPower = (r.mon.fuse + r.mon.base) * r.mon.lv;
+    const limit = state.floors[state.area] * 10000;
+    if (monPower > limit) return alert(`戦力上限オーバー！(上限:${fmtNum(limit)})`);
+    if (state.gold < actualFee) return alert("レンタル料が足りません");
+    state.gold -= actualFee;
+    state.online.helperRent = { listingId: id, mon: r.mon, ownerName: r.ownerName };
+    await fbPatch(`rentals/${id}`, { status: "active", renterId: state.online.playerId });
+    addLog(`[RENTAL] 助っ人 ${MONSTERS[r.mon.id].name_jp} を借りました(第3枠と交代)`);
+  } else {
+    // Training request: train in background
+    r.mon.lv += 20;
+    r.mon.fuse += 5;
+    await fbPatch(`rentals/${id}`, { status: "completed", mon: r.mon });
+    addLog(`[TRAIN] ${r.ownerName} のモンスターを育成完了して返却しました！`);
+  }
+  saveGame();
+  syncOnline(true);
+}
+
+async function returnHelperRental() {
+  if (!state.online.helperRent) return;
+  await fbDelete(`rentals/${state.online.helperRent.listingId}`);
+  state.online.helperRent = null;
+  saveGame();
+  syncOnline(true);
+}
+
+/* =========================================================================
+   11. GUILD SYSTEM (9/10 JOIN, x1.1/DAY VAULT, 2/3 WITHDRAW, 10D RAID)
+   ========================================================================= */
+async function createGuild() {
+  if (!state.online.fbUrl) return alert("オンライン接続が必要です");
+  const name = document.getElementById("inp-guild-name").value.trim();
+  if (!name) return;
+  const gid = "g_" + Date.now();
+  const gObj = {
+    id: gid, name,
+    members: { [state.online.playerId]: { name: state.online.playerName, donated: 0 } },
+    joinReqs: {},
+    vault: { balance: 0, lastInterestAt: Date.now(), withdrawReqs: {} },
+    raid: null
+  };
+  await fbReq(`guilds/${gid}`, "PUT", gObj);
+  state.online.guildId = gid;
+  saveGame();
+  syncOnline(true);
+}
+
+async function applyJoinGuild(gid) {
+  const g = onlineCache.guilds[gid];
+  if (!g) return;
+  await fbReq(`guilds/${gid}/joinReqs/${state.online.playerId}`, "PUT", {
+    id: state.online.playerId,
+    name: state.online.playerName,
+    approvals: {}
+  });
+  addLog(`[GUILD] ${g.name} に加入申請を送りました(9/10承認制)`);
+  syncOnline(true);
+}
+
+async function approveJoinGuild(reqId) {
+  const gid = state.online.guildId;
+  const g = onlineCache.guilds[gid];
+  if (!g || !g.joinReqs || !g.joinReqs[reqId]) return;
+  const req = g.joinReqs[reqId];
+  req.approvals = req.approvals || {};
+  req.approvals[state.online.playerId] = true;
+  const totalMembers = Object.keys(g.members || {}).length;
+  const appCount = Object.keys(req.approvals).length;
+  if (appCount >= Math.ceil(totalMembers * 0.9)) {
+    g.members[reqId] = { name: req.name, donated: 0 };
+    delete g.joinReqs[reqId];
+    await fbReq(`guilds/${gid}`, "PUT", g);
+    pushSystemChat(`${req.name} がギルド「${g.name}」に加入しました！`);
+  } else {
+    await fbReq(`guilds/${gid}/joinReqs/${reqId}`, "PUT", req);
+  }
+  syncOnline(true);
+}
+
+async function applyVaultInterest(g) {
+  if (!g || !g.vault) return;
+  const now = Date.now();
+  const days = Math.floor((now - (g.vault.lastInterestAt || now)) / 86400000);
+  if (days >= 1 && g.vault.balance > 0) {
+    g.vault.balance = Math.floor(g.vault.balance * Math.pow(1.1, days));
+    g.vault.lastInterestAt += days * 86400000;
+    await fbReq(`guilds/${g.id}/vault`, "PUT", g.vault);
+  }
+}
+
+async function donateVault() {
+  const gid = state.online.guildId;
+  const g = onlineCache.guilds[gid];
+  const amt = parseNumInput(document.getElementById("inp-vault-amt").value);
+  if (!g || amt <= 0 || state.gold < amt) return;
+  await applyVaultInterest(g);
+  state.gold -= amt;
+  g.vault.balance = (g.vault.balance || 0) + amt;
+  g.members[state.online.playerId].donated = (g.members[state.online.playerId].donated || 0) + amt;
+  await fbReq(`guilds/${gid}`, "PUT", g);
+  saveGame();
+  syncOnline(true);
+}
+
+async function requestWithdraw() {
+  const gid = state.online.guildId;
+  const g = onlineCache.guilds[gid];
+  const amt = parseNumInput(document.getElementById("inp-vault-amt").value);
+  if (!g || amt <= 0 || amt > (g.vault.balance || 0)) return alert("残高不足");
+  const wid = "w_" + Date.now();
+  g.vault.withdrawReqs = g.vault.withdrawReqs || {};
+  g.vault.withdrawReqs[wid] = {
+    id: wid,
+    requesterId: state.online.playerId,
+    requesterName: state.online.playerName,
+    amount: amt,
+    approvals: { [state.online.playerId]: true }
+  };
+  await fbReq(`guilds/${gid}/vault/withdrawReqs/${wid}`, "PUT", g.vault.withdrawReqs[wid]);
+  syncOnline(true);
+}
+
+async function approveWithdraw(wid) {
+  const gid = state.online.guildId;
+  const g = onlineCache.guilds[gid];
+  const w = g?.vault?.withdrawReqs?.[wid];
+  if (!w) return;
+  w.approvals = w.approvals || {};
+  w.approvals[state.online.playerId] = true;
+  const totalMembers = Object.keys(g.members || {}).length;
+  const appCount = Object.keys(w.approvals).length;
+  if (appCount >= Math.ceil((totalMembers * 2) / 3)) {
+    if (g.vault.balance >= w.amount) {
+      g.vault.balance -= w.amount;
+      w.approvedReady = true;
+    }
+  }
+  await fbReq(`guilds/${gid}/vault`, "PUT", g.vault);
+  syncOnline(true);
+}
+
+async function claimWithdraw(wid) {
+  const gid = state.online.guildId;
+  const g = onlineCache.guilds[gid];
+  const w = g?.vault?.withdrawReqs?.[wid];
+  if (!w || !w.approvedReady || w.requesterId !== state.online.playerId) return;
+  state.gold += w.amount;
+  delete g.vault.withdrawReqs[wid];
+  await fbReq(`guilds/${gid}/vault`, "PUT", g.vault);
+  saveGame();
+  syncOnline(true);
+}
+
+async function startOrAttackRaid() {
+  const gid = state.online.guildId;
+  const g = onlineCache.guilds[gid];
+  if (!g) return;
+  const now = Date.now();
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (!g.raid || g.raid.endAt < now || g.raid.defeated) {
+    let floorSum = 0;
+    Object.keys(g.members || {}).forEach(pid => {
+      floorSum += (onlineCache.players[pid]?.floor || 1);
+    });
+    const maxHp = Math.max(50000, floorSum * 50000);
+    g.raid = { maxHp, hp: maxHp, endAt: now + 864000000, attackedDate: {}, defeated: false, claimed: {} };
+    await fbReq(`guilds/${gid}/raid`, "PUT", g.raid);
+    syncOnline(true);
+    return;
+  }
+
+  g.raid.attackedDate = g.raid.attackedDate || {};
+  if (g.raid.attackedDate[state.online.playerId] === today) {
+    return alert("本日はすでにレイド攻撃済みです(1日1回)");
+  }
+  const st = calcStats();
+  g.raid.hp = Math.max(0, g.raid.hp - st.totalPower);
+  g.raid.attackedDate[state.online.playerId] = today;
+  if (g.raid.hp <= 0 && !g.raid.defeated) {
+    g.raid.defeated = true;
+    pushSystemChat(`ギルド「${g.name}」が10日間レイドボスを撃破！`);
+  }
+  await fbReq(`guilds/${gid}/raid`, "PUT", g.raid);
+  syncOnline(true);
+}
+
+async function claimRaidReward() {
+  const gid = state.online.guildId;
+  const g = onlineCache.guilds[gid];
+  if (!g || !g.raid || !g.raid.defeated) return;
+  g.raid.claimed = g.raid.claimed || {};
+  if (g.raid.claimed[state.online.playerId]) return;
+  const goldRew = Math.floor(g.raid.maxHp / 100);
+  state.gold += goldRew;
+  state.party.forEach(m => { m.reb += 1; });
+  g.raid.claimed[state.online.playerId] = true;
+  await fbReq(`guilds/${gid}/raid`, "PUT", g.raid);
+  addLog(`[RAID REWARD] +${fmtNum(goldRew)}G ＆ パーティ全員の転生+1！`);
+  saveGame();
+  syncOnline(true);
+}
+  const chats = Object.values(onlineCache.chat || {}).slice(-30);
+  const cEl = document.getElementById("chat-log");
+  if (cEl) cEl.innerHTML = chats.map(c => '<div class="' + (c.sys ? "warn" : "") + '"><b>' + c.name + ':</b> ' + c.text + '</div>').join("");
+
+  const cat = document.getElementById("sel-rank-cat")?.value || "floor";
+  const players = Object.values(onlineCache.players || {}).sort((a, b) => (b[cat] || 0) - (a[cat] || 0));
+  const rEl = document.getElementById("ranking-list");
+  if (rEl) rEl.innerHTML = players.map((p, i) =>
+    '<div class="small mono" style="border-bottom:1px solid var(--border);padding:2px 0;">#' + (i + 1) + ' <b>' + p.name + '</b> [' + (p.title || "") + '] : ' + fmtNum(p[cat] || 0) + '</div>'
+  ).join("");
+
+  const mEl = document.getElementById("market-listings");
+  if (mEl) mEl.innerHTML = Object.entries(onlineCache.market || {}).map(([k, it]) =>
+    '<div class="small" style="border-bottom:1px solid var(--border);padding:3px 0;"><b>' + it.label + '</b> (' + (it.mode === "buyout" ? "即決" : "競り") + ': ' + fmtNum(it.price) + 'G) by ' + it.sellerName + ' <button onclick="buyOrBidMarket(\'' + k + '\')">' + (it.mode === "buyout" ? "購入" : "入札") + '</button></div>'
+  ).join("") || "No listings";
+
+  const hEl = document.getElementById("market-history");
+  if (hEl) {
+    const hist = onlineCache.history || [];
+    hEl.innerHTML = hist.slice().reverse().map(h =>
+      '<div class="small mono">' + h.label + ' : ' + fmtNum(h.price) + 'G</div>'
+    ).join("");
+  }
+
+  const rentEl = document.getElementById("rental-listings");
+  if (rentEl) rentEl.innerHTML = Object.entries(onlineCache.rentals || {}).filter(([, r]) => r.status === "open").map(([k, r]) =>
+    '<div class="small" style="border-bottom:1px solid var(--border);padding:3px 0;">[' + (r.mode === "helper" ? "助っ人" : "育成依頼") + '] <b>' + MONSTERS[r.mon.id].name_jp + '</b> Lv' + r.mon.lv + ' 配合' + r.mon.fuse + ' (' + fmtNum(r.fee) + 'G) by ' + r.ownerName + ' <button onclick="acceptRental(\'' + k + '\')">引き受ける</button></div>'
+  ).join("");
+}
+function renderGuildPanel() {
+  const el = document.getElementById("guild-main-area");
+  if (!el) return;
+  const gid = state.online.guildId;
+  const g = gid ? onlineCache.guilds[gid] : null;
+
+  if (!g) {
+    const listHtml = Object.entries(onlineCache.guilds || {}).map(([id, gd]) =>
+      '<div class="flex-row" style="margin-top:4px;"><span><b>' + gd.name + '</b> (' + Object.keys(gd.members || {}).length + '人)</span> <button onclick="applyJoinGuild(\'' + id + '\')">加入申請(9/10承認)</button></div>'
+    ).join("");
+    el.innerHTML = '<div class="flex-row"><input type="text" id="inp-guild-name" placeholder="新規ギルド名"> <button class="primary" onclick="createGuild()">ギルド設立</button></div><div style="margin-top:8px;"><b>既存ギルド一覧:</b>' + (listHtml || "<div class='dim small'>なし</div>") + '</div>';
+    return;
+  }
+
+  const members = Object.entries(g.members || {});
+  const joinReqs = Object.values(g.joinReqs || {});
+  const wReqs = Object.values(g.vault?.withdrawReqs || {});
+  const raid = g.raid;
+
+  const gRankHtml = members.map(([pid, m]) => {
+    const pData = onlineCache.players[pid] || { name: m.name, floor: 1, power: 0 };
+    return { name: m.name, floor: pData.floor || 1, power: pData.power || 0, donated: m.donated || 0 };
+  }).sort((a, b) => b.floor - a.floor).map((m, i) =>
+    '<div class="small mono">#' + (i + 1) + ' ' + m.name + ' | B' + fmtNum(m.floor) + 'F | 戦力:' + fmtNum(m.power) + ' | 貯金累計:' + fmtNum(m.donated) + 'G</div>'
+  ).join("");
+
+  const wHtml = wReqs.map(w => {
+    const cnt = Object.keys(w.approvals || {}).length;
+    const reqCnt = Math.ceil((members.length * 2) / 3);
+    let actBtn = '<button onclick="approveWithdraw(\'' + w.id + '\')">賛成承認</button>';
+    if (w.approvedReady) {
+      actBtn = (w.requesterId === state.online.playerId) ? '<button class="primary" onclick="claimWithdraw(\'' + w.id + '\')">受け取る</button>' : '[承認済]';
+    }
+    return '<div class="small">引出申請: ' + w.requesterName + ' (' + fmtNum(w.amount) + 'G) [' + cnt + '/' + reqCnt + '] ' + actBtn + '</div>';
+  }).join("");
+
+  let raidHtml = '<button onclick="startOrAttackRaid()">新規レイド召喚</button>';
+  if (raid && !raid.defeated && raid.endAt > Date.now()) {
+    raidHtml = '<div class="mono">HP: ' + fmtNum(raid.hp) + ' / ' + fmtNum(raid.maxHp) + '</div><button class="primary" onclick="startOrAttackRaid()">レイド攻撃 (1日1回)</button>';
+  } else if (raid && raid.defeated) {
+    raidHtml = '<button class="primary" onclick="claimRaidReward()">撃破報酬を受け取る！</button> <button onclick="startOrAttackRaid()">次のレイド召喚</button>';
+  }
+
+  const jHtml = joinReqs.map(r =>
+    '<div class="small">' + r.name + ' (' + Object.keys(r.approvals || {}).length + '/' + Math.ceil(members.length * 0.9) + ') <button onclick="approveJoinGuild(\'' + r.id + '\')">承認</button></div>'
+  ).join("") || "<span class='dim small'>申請なし</span>";
+
+  el.innerHTML =
+    '<div class="bold" style="margin-bottom:6px;">ギルド: ' + g.name + ' (メンバー: ' + members.length + '人 / 同ギルドレンタル無料)</div>' +
+    '<div class="box"><div class="box-title">総合金庫 (毎日×1.1倍複利・バフなし・2/3承認引出)</div>' +
+    '<div class="mono bold">現在貯金残高: ' + fmtNum(g.vault?.balance || 0) + 'G</div>' +
+    '<div class="flex-row" style="margin-top:4px;"><input type="text" id="inp-vault-amt" placeholder="金額(G)" style="width:120px;">' +
+    '<button onclick="donateVault()">貯金(寄付)</button><button onclick="requestWithdraw()">引出申請(2/3承認)</button></div>' + wHtml + '</div>' +
+    '<div class="box"><div class="box-title">10日間レイドボス (報酬: HP÷100 G + 編成3体転生+1)</div>' + raidHtml + '</div>' +
+    '<div class="box"><div class="box-title">加入申請承認 (9/10賛成で加入)</div>' + jHtml + '</div>' +
+    '<div class="box"><div class="box-title">ギルド内ランキング</div>' + gRankHtml + '</div>';
+}
+
+window.onload = function() {
+  loadGame();
+  setUIMode(state.uiMode);
+  if (state.theme === "light") document.body.classList.add("theme-light");
+  document.getElementById("inp-fb-url").value = state.online.fbUrl || "";
+  document.getElementById("inp-room-id").value = state.online.roomId || "";
+  document.getElementById("inp-player-name").value = state.online.playerName || "";
+  document.getElementById("gm-sel-mon").innerHTML = MONSTERS.map(m => '<option value="' + m.id + '">' + m.name_jp + '</option>').join("");
+  renderAll();
+  if (state.online.fbUrl && state.online.roomId) syncOnline();
+  setInterval(() => { if (state.online.fbUrl && state.online.roomId) syncOnline(); }, 15000);
+};
+</script>
+</body>
+</html>
