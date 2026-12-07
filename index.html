@@ -627,17 +627,8 @@ const RING_TYPES = [
   { id: 7, name_jp: "⑧タイム", name_it: "⑧Tempo", vals:, unit: "s" }
 ];
 const RARITIES = ["N", "R", "SR", "UR", "LEG"];
-const RARITY_PRICES =;
-/* Fix RING_TYPES & RARITY_PRICES values */
-RING_TYPES[0].vals =;
-RING_TYPES[1].vals =;
-RING_TYPES[2].vals =;
-RING_TYPES[3].vals =;
-RING_TYPES[4].vals =;
-RING_TYPES[5].vals =;
-RING_TYPES[6].vals =;
-RING_TYPES[7].vals =;
-const RARITY_PRICES_LIST =;
+const RING_BUY_COSTS = new Array(100, 1000, 15000, 300000, 5000000);
+
 
 /* =========================================================================
    4. GAME STATE & SAVE/LOAD
