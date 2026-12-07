@@ -1092,7 +1092,7 @@ function executeBattle(batchCount = 1) {
 
 function advanceFloor(area, floor, st, oneTurnKill) {
   state.pity++;
-  const pityThresholds =;
+    const pityThresholds = new Array(50, 75, 88, 94, 97, 99, 100, 100, 100, 100);
   const thresh = pityThresholds[Math.min(9, state.pity - 1)];
   const roll = Math.floor(Math.random() * 100) + 1;
   const abyssInstant = roll <= st.abyssChance;
@@ -1447,6 +1447,16 @@ async function fbDelete(path) {
   await fetch(fbEndpoint(path), { method: "DELETE" });
 }
 
+async function fbReq(path, method = "GET", data = null) {
+  if (!isOnline()) return null;
+  const opts = { method };
+  if (data !== null) {
+    opts.headers = { "Content-Type": "application/json" };
+    opts.body = JSON.stringify(data);
+  }
+  const res = await fetch(fbEndpoint(path), opts);
+  return method === "DELETE" ? null : await res.json();
+}
 function connectFirebase() {
   state.online.fbUrl = document.getElementById("inp-fb-url").value.trim();
   state.online.roomId = document.getElementById("inp-room-id").value.trim();
@@ -1641,7 +1651,7 @@ async function postRental() {
   syncOnline(true);
 }
 
-async function takeRental(id) {
+async function acceptRental(id) {
   const r = onlineCache.rentals[id];
   if (!r || r.status !== "open") return;
   if (!canReceiveMonArea(r.mon.id)) return alert("該当エリア未到達のためレンタル不可！");
